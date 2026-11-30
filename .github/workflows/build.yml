@@ -132,17 +132,30 @@ jobs:
       if: runner.os == 'Windows'
       shell: pwsh
       run: |
+        $sdkDest = "$env:USERPROFILE\SDKs\vstsdk2.4"
+        $repoTmp = "$env:TEMP\vst2_repo"
         New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\SDKs" | Out-Null
-        git clone --depth 1 https://github.com/R-Tur/VST_SDK_2.4.git "$env:TEMP\vst2_repo"
-        if (Test-Path "$env:TEMP\vst2_repo\pluginterfaces\vst2.x") {
-          Move-Item "$env:TEMP\vst2_repo" "$env:USERPROFILE\SDKs\vstsdk2.4"
-        } elseif (Test-Path "$env:TEMP\vst2_repo\VST2_SDK\pluginterfaces\vst2.x") {
-          Move-Item "$env:TEMP\vst2_repo\VST2_SDK" "$env:USERPROFILE\SDKs\vstsdk2.4"
-          Remove-Item "$env:TEMP\vst2_repo" -Recurse -Force
+        if (Test-Path $repoTmp) {
+          attrib -r "$repoTmp\*" /s /d 2>$null
+          Remove-Item $repoTmp -Recurse -Force
+        }
+        git clone --depth 1 https://github.com/R-Tur/VST_SDK_2.4.git $repoTmp
+        if (Test-Path "$repoTmp\pluginterfaces\vst2.x") {
+          $src = $repoTmp
+        } elseif (Test-Path "$repoTmp\VST2_SDK\pluginterfaces\vst2.x") {
+          $src = "$repoTmp\VST2_SDK"
         } else {
           Write-Error "VST2 headers not found"
           exit 1
         }
+        if (Test-Path "$src\.git") {
+          attrib -r "$src\.git\*" /s /d 2>$null
+          Remove-Item "$src\.git" -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force -Path $sdkDest | Out-Null
+        Copy-Item -Path "$src\*" -Destination $sdkDest -Recurse -Force
+        attrib -r "$repoTmp\*" /s /d 2>$null
+        Remove-Item $repoTmp -Recurse -Force -ErrorAction SilentlyContinue
     # Pridané pre podporu VST2
 
     - name: Setup MSVC environment (Windows)
