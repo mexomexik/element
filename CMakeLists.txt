@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.26.0)
 # NASTAVENIE DEPLOYMENT TARGET PRE MAC (Musí byť PRED príkazom project())
 # ==============================================================================
 if (APPLE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version" FORCE)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version" FORCE)
 endif()
 # ==============================================================================
 
