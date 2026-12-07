@@ -12,24 +12,6 @@ endif()
 # ==============================================================================
 
 project(element VERSION 1.2.0)
-
-# ==============================================================================
-# Vynútenie hardvérovej optimalizácie pre multikanálové audio a nízky buffer
-# ==============================================================================
-if (MSVC)
-    add_compile_options(/O2 /Oi /Ot /Oy /arch:AVX2)
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
-elseif (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
-    add_compile_options(-O3 -mavx2)
-elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "AppleClang")
-    if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "amd64")
-        add_compile_options(-O3 -mavx2)
-    else()
-        add_compile_options(-O3) # Pre Apple Silicon M1/M2/M3 (ARM)
-    endif()
-endif()
-# ==============================================================================
-
 set(PROJECT_VERSION_SUFFIX "")
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${PROJECT_VERSION_SUFFIX}")
 
