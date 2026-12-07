@@ -181,7 +181,7 @@ jobs:
           -DELEMENT_ENABLE_UPDATER=ON `
           -DELEMENT_ENABLE_VST2=ON `
           -DELEMENT_BUILD_PLUGINS=ON
-    
+
     - name: Configure CMake (Unix)
       if: runner.os != 'Windows'
       run: |
@@ -189,10 +189,11 @@ jobs:
         -DCMAKE_BUILD_TYPE=Release \
         -DELEMENT_ENABLE_UPDATER=${{ runner.os == 'macOS' && 'ON' || 'OFF' }} \
         -DELEMENT_ENABLE_VST2=ON \
-        -DELEMENT_BUILD_PLUGINS=ON
+        -DELEMENT_BUILD_PLUGINS=ON \
+        ${{ runner.os == 'macOS' && '-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"' || '' }}
       env:
         BOOST_ROOT: ${{ steps.install-boost-linux.outputs.BOOST_ROOT || steps.install-boost-macos.outputs.BOOST_ROOT }}
-    
+
     - name: Build
       run: cmake --build build --config Release
     
